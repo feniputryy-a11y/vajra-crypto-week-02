@@ -1,0 +1,13 @@
+{
+    "engines": {
+        "node": ">=22.18"
+    },
+    "name": "predicted-crypto-week-02-bot",
+    "private": true,
+    "scripts": {
+        "bind:dry-run": "node bind.mjs",
+        "dry-run": "node bot.mjs",
+        "test": "node --test ../test/bot.test.mjs"
+    },
+    "type": "module"
+}
