@@ -4,7 +4,7 @@
 // Live trading requires ALL of:
 //   --live flag, PREDICTED_API_KEY env, RACE_COMMIT8 env (8 hex chars,
 //   first 8 of the public repo commit that is submitted).
-// The API base is https://api.predicted.gg (override: PREDICTED_API_URL).
+// The API base is https://predicted.gg (override: PREDICTED_API_URL).
 // Endpoint paths and perp symbol spelling below follow the prior predicted.gg
 // prep pattern and MUST be re-verified against the live docs/catalog at the
 // live gate before any real order (see REVIEW.md). Never hardcode a key here.
@@ -27,7 +27,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const API_BASE_DEFAULT = 'https://api.predicted.gg';
+export const API_BASE_DEFAULT = 'https://predicted.gg';
 
 // Spot symbols are the bind-order convention (BTC-USD). Perp symbols are a
 // guess at spelling and stay DISABLED until verified in the live catalog.
@@ -187,11 +187,10 @@ export function qualificationOrder({
   return {
     symbol: market.symbol,
     asset_class: 'crypto',
-    product: 'spot',
     side,
     type: 'market',
-    notional: (equity * CONFIG.qualNotionalFrac).toFixed(2),
-    time_in_force: 'ioc',
+    qty: (equity * CONFIG.qualNotionalFrac / price).toFixed(8),
+    time_in_force: 'gtc',
     sleeve: 'qualification',
   };
 }
@@ -237,12 +236,10 @@ export function planOrders({
       client_order_id: tag(),
       symbol: m.symbol,
       asset_class: 'crypto',
-      product: m.product,
       side: delta > 0 ? 'buy' : 'sell',
       type: 'market',
       qty: qty.toFixed(8),
-      notional: Math.abs(delta).toFixed(2),
-      time_in_force: 'ioc',
+      time_in_force: 'gtc',
       sleeve: braked ? 'brake-flatten' : 'main',
     });
   }
